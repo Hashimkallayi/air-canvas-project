@@ -5,10 +5,7 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 import cv2
-import mediapipe as mp
 import numpy as np
-from mediapipe.tasks import python
-from mediapipe.tasks.python import vision
 
 from config import (
     DETECTION_CONFIDENCE,
@@ -42,6 +39,13 @@ class TrackedHand:
     @property
     def middle_tip(self) -> Point:
         return self.landmarks[12]
+
+    @property
+    def pinch_point(self) -> Point:
+        return (
+            (self.landmarks[4][0] + self.landmarks[8][0]) // 2,
+            (self.landmarks[4][1] + self.landmarks[8][1]) // 2,
+        )
 
 
 class OneEuroFilter:
@@ -95,6 +99,10 @@ class HandTracker:
     """Detect one hand and smooth all 21 landmarks between frames."""
 
     def __init__(self) -> None:
+        import mediapipe as mp
+        from mediapipe.tasks import python
+        from mediapipe.tasks.python import vision
+
         if not MODEL_PATH.is_file():
             raise FileNotFoundError(
                 f"MediaPipe hand model not found: {MODEL_PATH}. "
@@ -110,24 +118,34 @@ class HandTracker:
             min_tracking_confidence=TRACKING_CONFIDENCE,
         )
         self._landmarker = vision.HandLandmarker.create_from_options(options)
+        self._mp = mp
         self._filter = OneEuroFilter()
         self._last_filter_timestamp_ms: Optional[int] = None
         self._last_timestamp_ms = -1
+        self._last_hand: Optional[TrackedHand] = None
+        self._missed_frames = 0
 
     def detect(self, frame_bgr: np.ndarray) -> Optional[TrackedHand]:
         """Return a smoothed hand in pixel coordinates, or None if not visible."""
         height, width = frame_bgr.shape[:2]
         frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
-        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame_rgb)
+        mp_image = self._mp.Image(
+            image_format=self._mp.ImageFormat.SRGB, data=frame_rgb
+        )
         timestamp_ms = max(int(time.monotonic() * 1000), self._last_timestamp_ms + 1)
         self._last_timestamp_ms = timestamp_ms
         result = self._landmarker.detect_for_video(mp_image, timestamp_ms)
 
         if not result.hand_landmarks:
+            self._missed_frames += 1
+            if self._last_hand is not None and self._missed_frames <= 3:
+                return self._last_hand
             self._filter.reset()
             self._last_filter_timestamp_ms = None
+            self._last_hand = None
             return None
 
+        self._missed_frames = 0
         raw = np.array(
             [[landmark.x * width, landmark.y * height] for landmark in result.hand_landmarks[0]],
             dtype=np.float32,
@@ -147,7 +165,14 @@ class HandTracker:
             (int(np.clip(point[0], 0, width - 1)), int(np.clip(point[1], 0, height - 1)))
             for point in smoothed
         ]
-        return TrackedHand(points, handedness)
+        self._last_hand = TrackedHand(points, handedness)
+        return self._last_hand
 
     def close(self) -> None:
         self._landmarker.close()
+
+    def __enter__(self) -> "HandTracker":
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback) -> None:
+        self.close()

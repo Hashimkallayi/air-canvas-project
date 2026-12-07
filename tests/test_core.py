@@ -42,13 +42,13 @@ def make_hand(
 class GestureTests(unittest.TestCase):
     def test_detects_drawing_eraser_and_open_palm_states(self):
         detector = GestureDetector()
-        drawing = detector.update(make_hand(index_up=True), now=1.0)
+        detector.update(make_hand(index_up=True), now=1.0)
+        drawing = detector.update(make_hand(index_up=True), now=1.06)
         self.assertTrue(drawing.drawing)
         self.assertFalse(drawing.erasing)
 
-        erasing = detector.update(
-            make_hand(index_up=True, middle_up=True), now=2.0
-        )
+        detector.update(make_hand(index_up=True, middle_up=True), now=2.0)
+        erasing = detector.update(make_hand(index_up=True, middle_up=True), now=2.16)
         self.assertTrue(erasing.erasing)
 
         open_hand = make_hand(
@@ -64,8 +64,8 @@ class GestureTests(unittest.TestCase):
             thumb_extended=True,
         )
         self.assertFalse(detector.update(palm, now=1.0).clear_requested)
-        self.assertTrue(detector.update(palm, now=2.0).clear_requested)
-        self.assertFalse(detector.update(palm, now=2.2).clear_requested)
+        self.assertTrue(detector.update(palm, now=2.2).clear_requested)
+        self.assertFalse(detector.update(palm, now=2.3).clear_requested)
 
     def test_pinch_selection_fires_once_until_released(self):
         detector = GestureDetector()
@@ -73,11 +73,18 @@ class GestureTests(unittest.TestCase):
             index_up=True, index_tip=(42, 42), thumb_tip=(50, 42)
         )
         first = detector.update(hand, now=1.0)
-        selected = detector.update(hand, now=1.3)
-        held = detector.update(hand, now=1.4)
+        held = detector.update(hand, now=1.3)
         self.assertTrue(first.pinching)
-        self.assertTrue(selected.selecting)
-        self.assertFalse(held.selecting)
+        self.assertTrue(held.pinching)
+        released = detector.update(
+            make_hand(index_up=True, index_tip=(520, 300), thumb_tip=(590, 300)),
+            now=1.4,
+        )
+        self.assertTrue(released.pinch_released)
+        self.assertFalse(detector.update(
+            make_hand(index_up=True, index_tip=(520, 300), thumb_tip=(590, 300)),
+            now=1.5,
+        ).pinch_released)
 
         scaled = TrackedHand(
             [(x // 2, y // 2) for x, y in hand.landmarks], hand.handedness
@@ -89,7 +96,9 @@ class GestureTests(unittest.TestCase):
         rotated = TrackedHand(
             [(-y, x) for x, y in hand.landmarks], hand.handedness
         )
-        self.assertTrue(GestureDetector().update(rotated, now=1.0).drawing)
+        detector = GestureDetector()
+        detector.update(rotated, now=1.0)
+        self.assertTrue(detector.update(rotated, now=1.06).drawing)
 
 
 class CanvasTests(unittest.TestCase):
@@ -152,7 +161,7 @@ class CanvasTests(unittest.TestCase):
 
 class ToolbarTests(unittest.TestCase):
     def test_color_and_brush_items_hit_test(self):
-        selector = ColorSelector()
+        selector = ColorSelector(1280, 1.0)
         self.assertGreaterEqual(min(rect[0] for rect in selector.color_rects.values()), 160)
         self.assertLessEqual(max(rect[2] for rect in selector.size_rects.values()), 1120)
 

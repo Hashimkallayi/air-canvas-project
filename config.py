@@ -16,8 +16,9 @@ DETECTION_CONFIDENCE = 0.6
 PRESENCE_CONFIDENCE = 0.6
 TRACKING_CONFIDENCE = 0.55
 
-TOOLBAR_HEIGHT = 100
-STATUS_HEIGHT = 76
+TOOLBAR_HEIGHT = 88
+STATUS_HEIGHT = 44
+UI_SCALE = FRAME_HEIGHT / 720
 COLORS = {
     "Red": (45, 55, 235),
     "Green": (65, 185, 70),
@@ -27,20 +28,29 @@ COLORS = {
     "Purple": (190, 75, 175),
     "Orange": (30, 145, 245),
 }
-COLOR_SWATCH_SIZE = (52, 48)
-COLOR_SWATCH_GAP = 12
-# Keep the controls inside the visible area when a 4:3 camera is letterboxed.
-COLOR_SWATCH_START = (178, 19)
 BRUSH_SIZES = {"Small": 5, "Medium": 11, "Large": 19}
 ERASER_SIZE = 38
 DEFAULT_COLOR = "Blue"
 DEFAULT_BRUSH_SIZE = "Small"
 
-CLEAR_HOLD_SECONDS = 0.9
+CLEAR_HOLD_SECONDS = 1.2
 CLEAR_COOLDOWN_SECONDS = 2.0
-SELECTION_HOLD_SECONDS = 0.18
 SELECTION_PINCH_PALM_RATIO = 0.28
-SELECTION_NOTIFICATION_SECONDS = 1.2
 FILTER_MIN_CUTOFF = 1.4
-FILTER_BETA = 0.02
+FILTER_BETA = 0.02 * 1280 / FRAME_WIDTH
 FILTER_DERIVATIVE_CUTOFF = 1.0
+MAX_JUMP_PX = int(FRAME_WIDTH * 0.35)
+UNDO_LIMIT = 20
+BOARD_COLOR = (54, 50, 46)
+
+PANEL_COLOR = (30, 27, 25)
+TEXT_COLOR = (240, 238, 234)
+MUTED_COLOR = (165, 160, 154)
+DIM_COLOR = (100, 96, 92)
+ACCENT_COLOR = (240, 195, 120)
+WARN_COLOR = (95, 125, 240)
+
+
+def px(value: float, scale: float = UI_SCALE) -> int:
+    """Scale a design-space measurement to the current frame height."""
+    return max(1, int(round(value * scale)))
