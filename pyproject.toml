@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "air-canvas"
+version = "0.1.0"
+description = "Real-time hand-gesture drawing with OpenCV and MediaPipe"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+dynamic = ["dependencies"]
+
+[project.scripts]
+air-canvas = "air_canvas.main:main"
+
+[project.optional-dependencies]
+test = [
+    "mediapipe==1.3.0",
+    "numpy>=2.1.3,<3",
+    "opencv-contrib-python>=4.10,<5",
+]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+where = ["src"]

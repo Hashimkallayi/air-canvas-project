@@ -6,7 +6,7 @@ from typing import Optional
 import cv2
 import numpy as np
 
-from config import (
+from air_canvas.config.settings import (
     ACCENT_COLOR,
     BOARD_COLOR,
     COLORS,
@@ -18,11 +18,11 @@ from config import (
     WARN_COLOR,
     px,
 )
-from modules.color_selector import ColorSelector, ToolbarItem
-from modules.drawing_canvas import DrawingCanvas
-from modules.frame_utils import Rect
-from modules.gesture_detector import GestureState
-from modules.hand_tracker import TrackedHand
+from air_canvas.modules.color_selector import ColorSelector, ToolbarItem
+from air_canvas.modules.drawing_canvas import DrawingCanvas
+from air_canvas.modules.frame_utils import Rect
+from air_canvas.modules.gesture_detector import GestureState
+from air_canvas.modules.hand_tracker import TrackedHand
 
 HAND_CONNECTIONS = (
     (0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8),

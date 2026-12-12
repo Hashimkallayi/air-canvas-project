@@ -7,7 +7,7 @@ from typing import Optional, Tuple
 import cv2
 import numpy as np
 
-from config import (
+from air_canvas.config.settings import (
     DETECTION_CONFIDENCE,
     FILTER_BETA,
     FILTER_DERIVATIVE_CUTOFF,
@@ -106,7 +106,7 @@ class HandTracker:
         if not MODEL_PATH.is_file():
             raise FileNotFoundError(
                 f"MediaPipe hand model not found: {MODEL_PATH}. "
-                "Restore assets/hand_landmarker.task from the project package."
+                "Restore assets/models/hand_landmarker.task from the project package."
             )
 
         options = vision.HandLandmarkerOptions(

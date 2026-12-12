@@ -4,7 +4,7 @@ import re
 
 import numpy as np
 
-from config import OCR_MODEL_ID
+from air_canvas.config.settings import OCR_MODEL_ID
 
 
 def extract_text_lines(canvas: np.ndarray) -> list[np.ndarray]:

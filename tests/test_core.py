@@ -2,12 +2,15 @@ import unittest
 
 import numpy as np
 
-from modules.color_selector import ColorSelector
-from modules.drawing_canvas import DrawingCanvas
-from modules.gesture_detector import GestureDetector
-from modules.hand_tracker import OneEuroFilter, TrackedHand
-from modules.handwriting_recognizer import HandwritingRecognizer, extract_text_lines
-from main import fit_frame
+from air_canvas.modules.color_selector import ColorSelector
+from air_canvas.modules.drawing_canvas import DrawingCanvas
+from air_canvas.modules.gesture_detector import GestureDetector
+from air_canvas.modules.hand_tracker import OneEuroFilter, TrackedHand
+from air_canvas.modules.handwriting_recognizer import (
+    HandwritingRecognizer,
+    extract_text_lines,
+)
+from air_canvas.modules.frame_utils import fit_frame
 
 
 def make_hand(

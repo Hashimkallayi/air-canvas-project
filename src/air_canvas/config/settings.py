@@ -3,9 +3,9 @@
 from pathlib import Path
 
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parents[3]
 ASSETS_DIR = ROOT_DIR / "assets"
-MODEL_PATH = ASSETS_DIR / "hand_landmarker.task"
+MODEL_PATH = ASSETS_DIR / "models" / "hand_landmarker.task"
 OCR_MODEL_ID = "microsoft/trocr-small-handwritten"
 
 CAMERA_INDEX = 0

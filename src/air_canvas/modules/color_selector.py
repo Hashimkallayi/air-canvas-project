@@ -2,7 +2,7 @@
 
 from typing import NamedTuple, Optional, Tuple
 
-from config import BRUSH_SIZES, COLORS
+from air_canvas.config.settings import BRUSH_SIZES, COLORS
 
 Rect = Tuple[int, int, int, int]
 

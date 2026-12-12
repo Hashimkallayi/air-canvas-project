@@ -6,8 +6,8 @@ from typing import Optional
 
 import numpy as np
 
-from config import CLEAR_COOLDOWN_SECONDS, CLEAR_HOLD_SECONDS
-from modules.hand_tracker import TrackedHand
+from air_canvas.config.settings import CLEAR_COOLDOWN_SECONDS, CLEAR_HOLD_SECONDS
+from air_canvas.modules.hand_tracker import TrackedHand
 
 
 @dataclass(frozen=True)

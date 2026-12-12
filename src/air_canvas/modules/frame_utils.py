@@ -5,7 +5,7 @@ from typing import Tuple
 import cv2
 import numpy as np
 
-from config import FRAME_HEIGHT, FRAME_WIDTH
+from air_canvas.config.settings import FRAME_HEIGHT, FRAME_WIDTH
 
 Rect = Tuple[int, int, int, int]
 

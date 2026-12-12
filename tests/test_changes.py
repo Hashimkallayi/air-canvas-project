@@ -6,13 +6,13 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-from config import COLORS
-from modules.color_selector import ColorSelector, ToolbarItem
-from modules.drawing_canvas import DrawingCanvas
-from modules.frame_utils import fit_frame, fit_geometry
-from modules.gesture_detector import GestureDetector
-from modules.hand_tracker import HandTracker, OneEuroFilter, TrackedHand
-from modules.ui_manager import UIManager
+from air_canvas.config.settings import COLORS
+from air_canvas.modules.color_selector import ColorSelector, ToolbarItem
+from air_canvas.modules.drawing_canvas import DrawingCanvas
+from air_canvas.modules.frame_utils import fit_frame, fit_geometry
+from air_canvas.modules.gesture_detector import GestureDetector
+from air_canvas.modules.hand_tracker import HandTracker, OneEuroFilter, TrackedHand
+from air_canvas.modules.ui_manager import UIManager
 
 
 def synthetic_hand(

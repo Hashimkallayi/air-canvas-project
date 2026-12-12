@@ -8,7 +8,7 @@ from typing import Optional, Tuple
 import cv2
 import numpy as np
 
-from config import (
+from air_canvas.config.settings import (
     BRUSH_SIZES,
     COLORS,
     DEFAULT_BRUSH_SIZE,
